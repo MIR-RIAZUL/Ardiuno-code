@@ -1,0 +1,133 @@
+// === Joystick Pins ===
+#define JOY_X A0
+#define JOY_Y A1
+
+// === L298N Motor Driver Pins ===
+#define ENA 9   // Speed control for Motor A
+#define IN1 4
+#define IN2 5
+#define IN3 6
+#define IN4 7
+#define ENB 10  // Speed control for Motor B
+
+// === Ultrasonic Sensor Pins ===
+#define TRIG_PIN 2
+#define ECHO_PIN 3
+
+// === Variables ===
+int motorSpeed = 50;     // Adjust this to control overall speed (0–255)
+int stopDistance = 15;   // Stop if obstacle is closer than 15 cm
+
+void setup() {
+  pinMode(JOY_X, INPUT);
+  pinMode(JOY_Y, INPUT);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  // --- Read Joystick ---
+  int xValue = analogRead(JOY_X);
+  int yValue = analogRead(JOY_Y);
+
+  int threshold = 100;
+  int centerX = 512;
+  int centerY = 512;
+
+  // --- Measure distance ---
+  int distance = getDistance();
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // --- Obstacle check ---
+  if (distance < stopDistance && yValue < centerY - threshold) {
+    // Joystick pushing forward + obstacle detected
+    stopMotors();
+    Serial.println("🚧 Obstacle detected! Stopping car...");
+  } 
+  else {
+    // --- Normal joystick control ---
+    if (yValue < centerY - threshold) {
+      moveForward();
+    } else if (yValue > centerY + threshold) {
+      moveBackward();
+    } else if (xValue < centerX - threshold) {
+      turnLeft();
+    } else if (xValue > centerX + threshold) {
+      turnRight();
+    } else {
+      stopMotors();
+    }
+  }
+
+  delay(50);
+}
+
+// === Function to get distance from ultrasonic sensor ===
+int getDistance() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH);
+  int distance = duration * 0.034 / 2;  // Convert to cm
+  return distance;
+}
+
+// === Motor control functions ===
+void moveForward() {
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void moveBackward() {
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void turnLeft() {
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed / 2);
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void turnRight() {
+  analogWrite(ENA, motorSpeed / 2);
+  analogWrite(ENB, motorSpeed);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void stopMotors() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
