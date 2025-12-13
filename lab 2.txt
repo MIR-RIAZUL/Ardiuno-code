@@ -1,0 +1,364 @@
+1. Show employee names and salary.
+SELECT first_name, last_name, salary
+FROM employees;
+
+2. Show employees earning more than 5000.
+SELECT first_name, last_name, salary
+FROM employees
+WHERE salary > 5000;
+
+3. Show all job titles.
+SELECT job_id, job_title
+FROM jobs;
+
+4. Show departments sorted alphabetically.
+SELECT department_id, department_name
+FROM departments
+ORDER BY department_name ASC;
+
+5. Show locations in the city starting with 'S'.
+SELECT location_id, city
+FROM locations
+WHERE city LIKE 'S%';
+
+
+6. Count the number of employees per job_id.
+SELECT job_id, COUNT(*) 
+FROM employees
+GROUP BY job_id;
+
+7. Find departments having more than 3 employees.
+SELECT department_id, COUNT(*)
+FROM employees
+GROUP BY department_id
+HAVING COUNT(*) > 3;
+
+8. Show average salary for each department.
+SELECT department_id, AVG(salary)
+FROM employees
+GROUP BY department_id;
+
+9. List job_ids where max_salary > 15000.
+SELECT job_id, max_salary
+FROM jobs
+WHERE max_salary > 15000;
+
+10. Count employees hired each year.
+SELECT EXTRACT(YEAR FROM hire_date), COUNT(*) 
+FROM employees
+GROUP BY EXTRACT(YEAR FROM hire_date)
+ORDER BY hire_year;
+
+11. Show the number of employees for each salary level (group by salary).
+SELECT salary, COUNT(*) 
+FROM employees
+GROUP BY salary
+ORDER BY salary DESC;
+
+12. Show job_ids where avg salary (in employees table) is between 5000 and 10000.
+SELECT job_id, AVG(salary) 
+FROM employees
+GROUP BY job_id
+HAVING AVG(salary) BETWEEN 5000 AND 10000;
+
+13. Count employees per commission_pct.
+SELECT commission_pct, COUNT(*) AS total
+FROM employees
+GROUP BY commission_pct
+ORDER BY commission_pct;
+
+14. Show years in which more than 10 employees were hired.
+SELECT EXTRACT(YEAR FROM hire_date) AS hire_year,
+       COUNT(*) AS hires
+FROM employees
+GROUP BY EXTRACT(YEAR FROM hire_date)
+HAVING COUNT(*) > 10;
+
+15. Find min, max, and avg salary per department.
+SELECT department_id,
+       MIN(salary) AS min_salary,
+       MAX(salary) AS max_salary,
+       AVG(salary) AS avg_salary
+FROM employees
+GROUP BY department_id;
+
+
+
+
+
+
+
+
+
+Nice set of questions 👍
+Below are **clean MySQL queries**, all **based exactly on your schema**.
+
+---
+
+### 1. List all employees ordered by hire date
+
+```sql
+SELECT *
+FROM employees
+ORDER BY hire_date;
+```
+
+---
+
+### 2. Find all employees with `NULL` commission_pct
+
+```sql
+SELECT *
+FROM employees
+WHERE commission_pct IS NULL;
+```
+
+---
+
+### 3. Show employees whose last name starts with 'A'
+
+```sql
+SELECT *
+FROM employees
+WHERE last_name LIKE 'A%';
+```
+
+---
+
+### 4. Show all job_ids where min_salary < 5000
+
+```sql
+SELECT job_id
+FROM jobs
+WHERE min_salary < 5000;
+```
+
+---
+
+### 5. Show all employees who have a manager_id
+
+```sql
+SELECT *
+FROM employees
+WHERE manager_id IS NOT NULL;
+```
+
+---
+
+### 6. Show all employees without a manager_id
+
+```sql
+SELECT *
+FROM employees
+WHERE manager_id IS NULL;
+```
+
+---
+
+### 7. List unique job_ids from employees table
+
+```sql
+SELECT DISTINCT job_id
+FROM employees;
+```
+
+---
+
+### 8. List employees earning between 8000 and 12000
+
+```sql
+SELECT *
+FROM employees
+WHERE salary BETWEEN 8000 AND 12000;
+```
+
+---
+
+### 9. Count employees with each distinct commission_pct value
+
+```sql
+SELECT commission_pct, COUNT(*) AS total_employees
+FROM employees
+GROUP BY commission_pct;
+```
+
+---
+
+### 10. Display employees hired in 2006
+
+⚠️ Note: **Your data does not have 2006**, but query is correct.
+
+```sql
+SELECT *
+FROM employees
+WHERE YEAR(hire_date) = 2006;
+```
+
+---
+
+### 11. Count departments by unique manager_id
+
+```sql
+SELECT manager_id, COUNT(*) AS department_count
+FROM departments
+GROUP BY manager_id;
+```
+
+---
+
+### 12. Show unique city names from locations
+
+```sql
+SELECT DISTINCT city
+FROM locations;
+```
+
+---
+
+### 13. Count how many countries exist in each region_id
+
+```sql
+SELECT region_id, COUNT(*) AS country_count
+FROM countries
+GROUP BY region_id;
+```
+
+---
+
+### 14. Show employees with 2 decimal places in salary
+
+```sql
+SELECT employee_id, first_name, last_name, FORMAT(salary, 2) AS salary
+FROM employees;
+```
+
+---
+
+### 15. Show jobs with max_salary greater than double their min_salary
+
+```sql
+SELECT *
+FROM jobs
+WHERE max_salary > (2 * min_salary);
+```
+
+---
+
+### 16. Sort employees by department_id then by salary descending
+
+```sql
+SELECT *
+FROM employees
+ORDER BY department_id, salary DESC;
+```
+
+---
+
+### 17. List employees with last_name length > 5
+
+```sql
+SELECT *
+FROM employees
+WHERE LENGTH(last_name) > 5;
+```
+
+---
+
+### 18. Count how many employees have email ending with '.com'
+
+⚠️ Your emails **do not contain `.com`**, but query is valid.
+
+```sql
+SELECT COUNT(*) AS total
+FROM employees
+WHERE email LIKE '%.com';
+```
+
+---
+
+### 19. Show departments where department_name starts with 'A'
+
+```sql
+SELECT *
+FROM departments
+WHERE department_name LIKE 'A%';
+```
+
+---
+
+### 20. Count job_history entries by employee_id
+
+```sql
+SELECT employee_id, COUNT(*) AS history_count
+FROM job_history
+GROUP BY employee_id;
+```
+
+---
+
+### 21. List job_history rows where end_date < start_date (invalid data check)
+
+```sql
+SELECT *
+FROM job_history
+WHERE end_date < start_date;
+```
+
+---
+
+### 22. Count employees with salaries divisible by 1000
+
+```sql
+SELECT COUNT(*) AS total
+FROM employees
+WHERE salary % 1000 = 0;
+```
+
+---
+
+### 23. List employees with a phone_number containing '123'
+
+```sql
+SELECT *
+FROM employees
+WHERE phone_number LIKE '%123%';
+```
+
+---
+
+### 24. Count employees whose first name and last name start with the same letter
+
+```sql
+SELECT COUNT(*) AS total
+FROM employees
+WHERE LEFT(first_name, 1) = LEFT(last_name, 1);
+```
+
+---
+
+### 25. Show all regions ordered by region_name
+
+```sql
+SELECT *
+FROM regions
+ORDER BY region_name;
+```
+
+---
+
+If you want, next I can:
+
+* 🔹 Convert these into **exam-ready answers**
+* 🔹 Add **JOIN-based questions**
+* 🔹 Explain **why each query works**
+* 🔹 Optimize queries for **performance**
+
+Just say the word 😄
+
+
+
+SELECT YEAR(hire_date),
+       COUNT(*) AS total_hired
+FROM employees
+GROUP BY YEAR(hire_date)
+HAVING COUNT(*) > 10;
